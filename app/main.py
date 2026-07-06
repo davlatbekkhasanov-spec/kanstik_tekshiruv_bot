@@ -92,6 +92,9 @@ async def main() -> None:
 
     refresh_task = asyncio.create_task(run_pending_refresh(bot))
     try:
+        from telegram_polling_guard import ensure_polling_mode
+
+        await ensure_polling_mode(bot)
         await dp.start_polling(bot)
     finally:
         refresh_task.cancel()
