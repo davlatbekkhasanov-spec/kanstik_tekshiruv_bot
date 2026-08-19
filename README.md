@@ -18,7 +18,7 @@ python -m app.main
 1. **Service type: Worker** (Web emas — polling bot port ochmaydi)
 2. PostgreSQL plugin → bot servisida **Reference variable**:
    - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}` (qo'lda copy emas!)
-3. Env: `BOT_TOKEN`, `ADMIN_IDS=1432810519,7703650930`, `SETUP_MODE=1` (test — lichka)
+3. Env: `BOT_TOKEN`, `ADMIN_IDS=1432810519,7987730795`, `SETUP_MODE=1` (test — lichka)
 4. Jamoa ro‘yxati `app/employee_registry.py` da — boshqa botlar bilan bir xil
 5. Guruh tayyor bo‘lgach:
    - `REVIEW_GROUP_ID` — tekshiruvchilar guruhi (navbat, tasdiqlash)

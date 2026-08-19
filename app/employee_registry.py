@@ -1,32 +1,69 @@
-"""Barcha botlar uchun yagona xodim → Telegram ID (Tuvalov Farrux / Pulat migratsiya)."""
+"""Barcha botlar uchun yagona xodim → Telegram ID."""
 
 from __future__ import annotations
 
 import re
 
-TUVALOV_FARRUX_TG_ID = 7703650930
+PULAT_TG_ID = 7987730795
+CANONICAL_PULAT = "Rajabboev Pulat"
+SHOXIJAXON_TG_ID = 6706402440
+CANONICAL_SHOXIJAXON = "Ibodullaev Shoxijaxon"
 PRIMARY_ADMIN_TG_ID = 1432810519
-CANONICAL_TUVALOV = "Tuvalov Farrux"
 
-PULAT_LEGACY_NAMES: frozenset[str] = frozenset(
+TUVALOV_FARRUX_TG_ID = PULAT_TG_ID
+CANONICAL_TUVALOV = CANONICAL_PULAT
+OZODBEK_TG_ID = SHOXIJAXON_TG_ID
+CANONICAL_OZODBEK = CANONICAL_SHOXIJAXON
+
+TUVALOV_LEGACY_NAMES: frozenset[str] = frozenset(
+    {
+        "tuvalov farrux",
+        "тувалов фаррух",
+        "тувалов farrux",
+        "фаррух",
+        "farrux",
+    }
+)
+
+PULAT_NAME_KEYS: frozenset[str] = frozenset(
     {
         "rajabboev pulat",
         "rahabboev pulat",
         "ражаббоев пулат",
         "рахаббоев пулат",
+        "pulat",
     }
 )
 
-TUVALOV_NAME_KEYS: frozenset[str] = frozenset(
+OZODBEK_LEGACY_NAMES: frozenset[str] = frozenset(
     {
-        "tuvalov farrux",
-        "тувалов фаррух",
-        "фаррух",
+        "ergashev ozodbek",
+        "ozodbek",
+        "эргашев",
+        "yadullaev umid",
+        "yadullaev umidjon",
+        "ядуллаев умид",
+        "ядуллаев умиджон",
+        "umid",
+        "umidjon",
     }
 )
+
+SHOXIJAXON_NAME_KEYS: frozenset[str] = frozenset(
+    {
+        "ibodullaev shoxijaxon",
+        "ibodullaev shohijaxon",
+        "шохижахон",
+        "ибодуллаев шохижахон",
+        "shoxijaxon",
+        "shohijaxon",
+    }
+)
+
+PULAT_LEGACY_NAMES = PULAT_NAME_KEYS
 
 TG_EMPLOYEE: dict[int, str] = {
-    7844168817: "Ergashev Ozodbek",
+    SHOXIJAXON_TG_ID: CANONICAL_SHOXIJAXON,
     5412958249: "Ravshanov Oxunjon",
     8547365654: "Ruziboev Sindor",
     6931958983: "Mustafoev Abdullo",
@@ -35,15 +72,17 @@ TG_EMPLOYEE: dict[int, str] = {
     6001619806: "Samadov Tulqin",
     5732350707: "Toxirov Muslimbek",
     8440127425: "Ravshanov Ziyodullo",
-    1432810519: "Davlatbek Khasanov",
-    TUVALOV_FARRUX_TG_ID: CANONICAL_TUVALOV,
+    PRIMARY_ADMIN_TG_ID: "Davlatbek Khasanov",
+    PULAT_TG_ID: CANONICAL_PULAT,
 }
 
 EMPLOYEE_NAME_ALIASES: dict[str, int] = {
-    "Ergashev Ozodbek": 7844168817,
-    "Ozodbek": 7844168817,
-    "Yadullaev Umidjon": 7844168817,
-    "Yadullaev Umid": 7844168817,
+    CANONICAL_SHOXIJAXON: SHOXIJAXON_TG_ID,
+    "Ibodullaev Shohijaxon": SHOXIJAXON_TG_ID,
+    "Ergashev Ozodbek": SHOXIJAXON_TG_ID,
+    "Ozodbek": SHOXIJAXON_TG_ID,
+    "Yadullaev Umidjon": SHOXIJAXON_TG_ID,
+    "Yadullaev Umid": SHOXIJAXON_TG_ID,
     "Samadov To'lqin": 6001619806,
     "Samadov Tulqin": 6001619806,
     "Ravshanov Oxunjon": 5412958249,
@@ -61,14 +100,14 @@ EMPLOYEE_NAME_ALIASES: dict[str, int] = {
     "Толиб Шерназаров": 5465963344,
     "Sagdullaev Yunus": 6991673998,
     "Sagdullaev": 6991673998,
-    "Davlatbek Khasanov": 1432810519,
-    CANONICAL_TUVALOV: TUVALOV_FARRUX_TG_ID,
-    "Тувалов Фаррух": TUVALOV_FARRUX_TG_ID,
-    "Тувалов Farrux": TUVALOV_FARRUX_TG_ID,
-    "Rajabboev Pulat": TUVALOV_FARRUX_TG_ID,
-    "Rahabboev Pulat": TUVALOV_FARRUX_TG_ID,
-    "Ражаббоев Пулат": TUVALOV_FARRUX_TG_ID,
-    "Рахаббоев Пулат": TUVALOV_FARRUX_TG_ID,
+    "Davlatbek Khasanov": PRIMARY_ADMIN_TG_ID,
+    CANONICAL_PULAT: PULAT_TG_ID,
+    "Rahabboev Pulat": PULAT_TG_ID,
+    "Ражаббоев Пулат": PULAT_TG_ID,
+    "Рахаббоев Пулат": PULAT_TG_ID,
+    "Tuvalov Farrux": PULAT_TG_ID,
+    "Тувалов Фаррух": PULAT_TG_ID,
+    "Тувалов Farrux": PULAT_TG_ID,
 }
 
 SHORT_NAME_ALIASES: dict[str, str] = {
@@ -94,10 +133,16 @@ SHORT_NAME_ALIASES: dict[str, str] = {
     "to'lqin": "Samadov To'lqin",
     "sagdullaev": "Sagdullaev Yunus",
     "yunus": "Sagdullaev Yunus",
-    "tuvalov farrux": CANONICAL_TUVALOV,
-    "farrux": CANONICAL_TUVALOV,
-    "тувалов фаррух": CANONICAL_TUVALOV,
-    "rajabboev pulat": CANONICAL_TUVALOV,
+    "shoxijaxon": CANONICAL_SHOXIJAXON,
+    "shohijaxon": CANONICAL_SHOXIJAXON,
+    "ozodbek": CANONICAL_SHOXIJAXON,
+    "эргашев": CANONICAL_SHOXIJAXON,
+    "pulat": CANONICAL_PULAT,
+    "rajabboev pulat": CANONICAL_PULAT,
+    "rahabboev pulat": CANONICAL_PULAT,
+    "tuvalov farrux": CANONICAL_PULAT,
+    "farrux": CANONICAL_PULAT,
+    "тувалов фаррух": CANONICAL_PULAT,
 }
 
 
