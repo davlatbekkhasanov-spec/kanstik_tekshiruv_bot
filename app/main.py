@@ -28,6 +28,15 @@ async def main() -> None:
     except Exception as exc:
         log.error("Database setup failed: %s", exc)
 
+    if SessionLocal is not None:
+        try:
+            from app.db.team_users import sync_team_users
+
+            async with SessionLocal() as session:
+                await sync_team_users(session)
+        except Exception as exc:
+            log.warning("sync_team_users: %s", exc)
+
     from app.bot.handlers import router
 
     bot = Bot(

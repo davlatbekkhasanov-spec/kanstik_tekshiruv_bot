@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 
 from pydantic import field_validator, model_validator
@@ -12,9 +13,26 @@ _BUILTIN_ADMIN_IDS: frozenset[int] = frozenset({1432810519})
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        extra="ignore",
+        env_nested_delimiter="__",
+    )
 
-    bot_token: str
+    bot_token: str = ""
+
+    @model_validator(mode="before")
+    @classmethod
+    def _bot_token_aliases(cls, data: object) -> object:
+        if not isinstance(data, dict):
+            return data
+        if not str(data.get("bot_token") or "").strip():
+            for key in ("BOT_TOKEN", "TELEGRAM_BOT_TOKEN"):
+                val = str(data.get(key) or os.getenv(key) or "").strip()
+                if val:
+                    data["bot_token"] = val
+                    break
+        return data
     database_url: str = ""
     review_group_id: int = 0
     return_group_id: int = 0
@@ -69,6 +87,12 @@ class Settings(BaseSettings):
             if part.isdigit():
                 out.add(int(part))
         return out
+
+    @model_validator(mode="after")
+    def _require_bot_token(self) -> "Settings":
+        if not str(self.bot_token or "").strip():
+            raise ValueError("BOT_TOKEN (yoki TELEGRAM_BOT_TOKEN) sozlang")
+        return self
 
 
 @lru_cache

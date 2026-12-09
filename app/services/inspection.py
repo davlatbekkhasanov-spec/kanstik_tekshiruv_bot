@@ -45,15 +45,19 @@ async def get_or_create_user(
     admin_ids: set[int],
 ) -> User:
     role = UserRole.admin if telegram_id in admin_ids else UserRole.picker
-    display_name = resolve_user_name(telegram_id, full_name)
-    row = await session.scalar(select(User).where(User.telegram_id == telegram_id))
+    from app.db.team_users import find_user_by_telegram_variants
+    from app.employee_registry import canonical_tg_id
+
+    canon_tid = int(canonical_tg_id(telegram_id) or telegram_id)
+    display_name = resolve_user_name(canon_tid, full_name)
+    row = await find_user_by_telegram_variants(session, telegram_id)
     if row:
         row.full_name = display_name
         if telegram_id in admin_ids:
             row.role = UserRole.admin
         await session.commit()
         return row
-    user = User(telegram_id=telegram_id, full_name=display_name, role=role)
+    user = User(telegram_id=canon_tid, full_name=display_name, role=role)
     session.add(user)
     await session.commit()
     await session.refresh(user)

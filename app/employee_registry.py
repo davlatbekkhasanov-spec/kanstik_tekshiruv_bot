@@ -628,6 +628,10 @@ def migrate_sqlite_employee_row(
     return "ok"
 
 
+def resolve_user_name(telegram_id: int, full_name: str | None = None) -> str:
+    return display_name_for_user(telegram_id, full_name)
+
+
 def build_employee_tg_ids_dict() -> dict[str, int]:
     """Ishxona va boshqa botlar uchun: ko'rsatish ismi → tg_id."""
     out: dict[str, int] = {}
