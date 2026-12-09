@@ -49,11 +49,32 @@ async def sync_team_users(session: AsyncSession) -> int:
 
     for raw_tid, emp_name in TG_EMPLOYEE.items():
         tid = int(canonical_tg_id(raw_tid) or raw_tid)
-        user = await find_user_by_telegram_variants(session, tid)
-        if user:
-            if int(user.telegram_id) != tid:
-                user.telegram_id = tid
+        canon_row = await session.scalar(select(User).where(User.telegram_id == tid).limit(1))
+        if canon_row:
+            if canon_row.full_name != emp_name:
+                canon_row.full_name = emp_name
                 touched += 1
+            for variant in tg_id_lookup_variants(tid):
+                if int(variant) == tid:
+                    continue
+                dup = await session.scalar(select(User).where(User.telegram_id == int(variant)).limit(1))
+                if dup and dup.id != canon_row.id:
+                    dup.is_active = False
+                    touched += 1
+            continue
+
+        user = await find_user_by_telegram_variants(session, tid)
+        if user and int(user.telegram_id) != tid:
+            conflict = await session.scalar(select(User).where(User.telegram_id == tid).limit(1))
+            if conflict and conflict.id != user.id:
+                user.is_active = False
+                touched += 1
+            else:
+                user.telegram_id = tid
+                user.full_name = emp_name
+                user.is_active = True
+                touched += 1
+        elif user:
             if user.full_name != emp_name:
                 user.full_name = emp_name
                 touched += 1
