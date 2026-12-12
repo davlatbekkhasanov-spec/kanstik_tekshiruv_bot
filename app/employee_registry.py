@@ -548,6 +548,10 @@ def display_name_for_user(tg_id: int, full_name: str | None = None) -> str:
     return operator_display_name(tg_id, full_name)
 
 
+def resolve_user_name(telegram_id: int, full_name: str | None = None) -> str:
+    return display_name_for_user(telegram_id, full_name)
+
+
 def resolve_employee_tg_id(name: str) -> int | None:
     """Ism → tg_id (alias + legacy nomlar)."""
     raw = (name or "").strip()
